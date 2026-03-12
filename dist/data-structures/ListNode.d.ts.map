@@ -1,0 +1,1 @@
+{"version":3,"file":"ListNode.d.ts","sourceRoot":"","sources":["../../src/data-structures/ListNode.ts"],"names":[],"mappings":"AAAA;;;GAGG;AACH,qBAAa,QAAQ,CAAC,CAAC;IACd,IAAI,EAAE,CAAC,CAAC;IACR,IAAI,EAAE,QAAQ,CAAC,CAAC,CAAC,GAAG,IAAI,CAAC;gBAEpB,IAAI,EAAE,CAAC;CAIpB"}

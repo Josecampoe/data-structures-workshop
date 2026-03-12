@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Store Order Management — Taller de Listas</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f3;
+      --bg3: #ededea;
+      --text: #1a1a1a;
+      --text2: #666662;
+      --text3: #999995;
+      --border: rgba(0,0,0,0.12);
+      --border2: rgba(0,0,0,0.22);
+      --teal: #1D9E75;
+      --teal-light: #E1F5EE;
+      --teal-dark: #0F6E56;
+      --teal-text: #04342C;
+      --blue: #378ADD;
+      --blue-light: #E6F1FB;
+      --amber: #BA7517;
+      --amber-light: #FAEEDA;
+      --red: #A32D2D;
+      --red-light: #FCEBEB;
+      --purple: #7F77DD;
+      --purple-light: #EEEDFE;
+      --green: #639922;
+      --green-light: #EAF3DE;
+      --gray: #888780;
+      --pink: #D4537E;
+      --pink-light: #FBEAF0;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1e1e1c;
+        --bg2: #282826;
+        --bg3: #323230;
+        --text: #f0f0ee;
+        --text2: #a8a8a4;
+        --text3: #6e6e6a;
+        --border: rgba(255,255,255,0.10);
+        --border2: rgba(255,255,255,0.20);
+        --teal-light: #04342C;
+        --blue-light: #042C53;
+        --amber-light: #412402;
+        --red-light: #501313;
+        --purple-light: #26215C;
+        --green-light: #173404;
+        --pink-light: #4B1528;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Layout ── */
+    .app-header {
+      background: var(--bg);
+      border-bottom: 0.5px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .app-header h1 { font-size: 16px; font-weight: 500; }
+    .app-header span { font-size: 12px; color: var(--text2); }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .col-full { grid-column: 1 / -1; }
+
+    @media (max-width: 700px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--text2);
+      margin-bottom: 10px;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 1rem;
+    }
+    .tab {
+      font-size: 13px;
+      padding: 7px 16px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--text2);
+      font-family: inherit;
+      transition: background .15s;
+    }
+    .tab:hover { background: var(--bg2); }
+    .tab.active {
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--border2);
+      font-weight: 500;
+    }
+
+    /* ── Forms ── */
+    .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+    .form-row label { font-size: 12px; color: var(--text2); }
+    .form-row input,
+    .form-row select {
+      font-size: 13px;
+      padding: 7px 10px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+    .form-row input:focus,
+    .form-row select:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(29,158,117,.15); }
+
+    /* ── Product rows ── */
+    .product-row {
+      display: grid;
+      grid-template-columns: 1fr 60px 90px 30px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .product-row input {
+      font-size: 12px;
+      padding: 5px 8px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      font-size: 13px;
+      padding: 7px 14px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background .15s;
+    }
+    .btn:hover { background: var(--bg2); }
+    .btn:active { transform: scale(.98); }
+    .btn-primary {
+      background: var(--teal);
+      color: var(--teal-text);
+      border-color: var(--teal-dark);
+      font-weight: 500;
+    }
+    .btn-primary:hover { background: var(--teal-dark); color: var(--teal-light); }
+    .btn-sm { font-size: 11px; padding: 4px 9px; }
+    .btn-danger { border-color: var(--red); color: var(--red); }
+    .btn-danger:hover { background: var(--red-light); }
+    .btn-ghost { border-color: transparent; color: var(--text2); }
+
+    /* ── Process steps ── */
+    .flow-steps { display: flex; flex-direction: column; gap: 6px; }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius);
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      transition: all .3s;
+    }
+    .step.active  { background: var(--teal-light); border-color: var(--teal); }
+    .step.done    { opacity: .6; }
+    .step.error   { background: var(--red-light); border-color: var(--red); }
+    .step-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: var(--teal-text);
+      font-size: 11px; font-weight: 500;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .step.done  .step-num { background: var(--bg3); color: var(--text2); }
+    .step.error .step-num { background: var(--red); color: #fff; }
+    .step-actor { font-size: 11px; color: var(--text2); margin-bottom: 2px; }
+    .step-desc  { font-size: 13px; }
+    .step-desc code {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      background: var(--bg3);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* ── Lists ── */
+    .list-items { margin-top: 4px; }
+    .list-item {
+      font-size: 12px;
+      color: var(--text2);
+      padding: 3px 8px;
+      border-left: 2px solid var(--border2);
+      margin-bottom: 3px;
+      font-family: 'Courier New', monospace;
+    }
+    .list-item.newest {
+      border-left-color: var(--teal);
+      color: var(--text);
+      background: var(--teal-light);
+      border-radius: 0 4px 4px 0;
+    }
+    .lane-header {
+      display: flex; align-items: center; gap: 7px; margin-bottom: 6px;
+    }
+    .lane-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .lane-name { font-size: 12px; font-weight: 500; }
+
+    /* ── Metrics ── */
+    .metric {
+      background: var(--bg2);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+    }
+    .metric-val { font-size: 24px; font-weight: 500; line-height: 1.2; }
+    .metric-lbl { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+    /* ── Table ── */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th {
+      text-align: left; font-weight: 500; font-size: 11px;
+      color: var(--text2); padding: 7px 8px;
+      border-bottom: 0.5px solid var(--border2);
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .data-table td { padding: 8px 8px; border-bottom: 0.5px solid var(--border); }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 500;
+      padding: 2px 9px; border-radius: 20px;
+    }
+    .badge-ok   { background: var(--teal-light); color: var(--teal-dark); }
+    .badge-warn { background: var(--amber-light); color: var(--amber); }
+    .badge-err  { background: var(--red-light);   color: var(--red); }
+
+    /* ── Empty state ── */
+    .empty { font-size: 13px; color: var(--text3); font-style: italic; padding: 6px 0; }
+
+    /* ── Actor color map ── */
+    .dot-teal   { background: var(--teal); }
+    .dot-blue   { background: var(--blue); }
+    .dot-amber  { background: var(--amber); }
+    .dot-pink   { background: var(--pink); }
+    .dot-purple { background: var(--purple); }
+    .dot-green  { background: var(--green); }
+    .dot-gray   { background: var(--gray); }
+
+    .btn-row { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>Store Order Management</h1>
+  <span>Taller de Listas — Estructura de Datos · TypeScript</span>
+</header>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('new-order')">Nuevo pedido</button>
+    <button class="tab" onclick="showTab('lists')">Ver listas</button>
+    <button class="tab" onclick="showTab('summary')">Resumen</button>
+  </div>
+
+  <!-- ═══════════════════════════════ TAB: NUEVO PEDIDO ══════════════════ -->
+  <div id="tab-new-order">
+    <div class="grid grid-2" style="margin-bottom:12px">
+
+      <div class="card">
+        <div class="card-label">Datos del pedido</div>
+        <div class="form-row">
+          <label>Solicitante</label>
+          <input id="requester" type="text" placeholder="Ej: Alice Johnson" value="Alice Johnson"/>
+        </div>
+        <div class="form-row">
+          <label>Revisión del supervisor</label>
+          <select id="needsReview">
+            <option value="auto">Auto (monto &gt; $5,000)</option>
+            <option value="yes">Sí, siempre</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Productos</div>
+        <div style="display:grid;grid-template-columns:1fr 55px 80px 30px;gap:4px;margin-bottom:6px">
+          <span style="font-size:11px;color:var(--text2)">Nombre</span>
+          <span style="font-size:11px;color:var(--text2)">Qty</span>
+          <span style="font-size:11px;color:var(--text2)">Precio</span>
+          <span></span>
+        </div>
+        <div id="products-list"></div>
+        <button class="btn btn-sm btn-ghost" style="margin-top:4px" onclick="addProduct()">+ Producto</button>
+      </div>
+
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="runProcess()">▶ Ejecutar proceso</button>
+      <button class="btn" onclick="resetAll()">Limpiar todo</button>
+    </div>
+
+    <div class="card">
+      <div class="card-label" style="margin-bottom:12px">Flujo del proceso — diagrama de actores</div>
+      <div class="flow-steps" id="flow-steps">
+        <div class="empty">Configura un pedido y presiona "Ejecutar proceso"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ TAB: LISTAS ════════════════════════ -->
+  <div id="tab-lists" style="display:none">
+    <div class="grid grid-2">
+
+      <div class="card">
+        <div class="card-label">Shipping Office</div>
+        <div class="lane-header"><div class="lane-dot dot-teal"></div><span class="lane-name">Requisitions list</span></div>
+        <div id="list-req" class="list-items"><div class="empty">Vacía</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Buyer Agent</div>
+        <div class="lane-header"><div class="lane-dot dot-blue"></div><span class="lane-name">RFQ list</span></div>
+        <div id="list-rfq" class="list-items"><div class="empty">Vacía</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Supervisor</div>
+        <div class="lane-header"><div class="lane-dot dot-amber"></div><span class="lane-name">Evaluations list</span></div>
+        <div id="list-eval" class="list-items"><div class="empty">Vacía</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Seller</div>
+        <div class="lane-header"><div class="lane-dot dot-pink"></div><span class="lane-name">Quotes list</span></div>
+        <div id="list-quotes" class="list-items"><div class="empty">Vacía</div></div>
+        <div class="lane-header" style="margin-top:12px"><div class="lane-dot dot-purple"></div><span class="lane-name">Orders list</span></div>
+        <div id="list-orders" class="list-items"><div class="empty">Vacía</div></div>
+      </div>
+
+      <div class="card col-full">
+        <div class="card-label">Receive Agent</div>
+        <div class="grid grid-2">
+          <div>
+            <div class="lane-header"><div class="lane-dot dot-green"></div><span class="lane-name">Invoices list</span></div>
+            <div id="list-invoices" class="list-items"><div class="empty">Vacía</div></div>
+          </div>
+          <div>
+            <div class="lane-header"><div class="lane-dot dot-gray"></div><span class="lane-name">Received orders list</span></div>
+            <div id="list-received" class="list-items"><div class="empty">Vacía</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ TAB: RESUMEN ══════════════════════ -->
+  <div id="tab-summary" style="display:none">
+    <div class="grid grid-4" style="margin-bottom:1rem">
+      <div class="metric"><div class="metric-val" id="m-orders">0</div><div class="metric-lbl">Pedidos procesados</div></div>
+      <div class="metric"><div class="metric-val" id="m-total">$0</div><div class="metric-lbl">Monto total facturado</div></div>
+      <div class="metric"><div class="metric-val" id="m-paid">0</div><div class="metric-lbl">Facturas pagadas</div></div>
+      <div class="metric"><div class="metric-val" id="m-rejected">0</div><div class="metric-lbl">Pedidos rechazados</div></div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="margin-bottom:12px">Historial de pedidos</div>
+      <div id="history-table"><div class="empty">Sin pedidos aún</div></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  /* ══════════════════════════════════════════════════
+     STATE
+  ══════════════════════════════════════════════════ */
+  const state = {
+    counters: { REQ:0, RFQ:0, QTE:0, ORD:0, INV:0 },
+    lists: { req:[], rfq:[], eval:[], quotes:[], orders:[], invoices:[], received:[] },
+    history: [],
+    rejected: 0,
+    totalBilled: 0,
+    paidCount: 0
+  };
+
+  const products = [
+    { name:'Laptop',  qty:3, price:1200 },
+    { name:'Monitor', qty:2, price:450  }
+  ];
+
+  /* ══════════════════════════════════════════════════
+     HELPERS
+  ══════════════════════════════════════════════════ */
+  function genId(prefix) {
+    state.counters[prefix] = (state.counters[prefix] || 0) + 1;
+    return prefix + '-' + String(state.counters[prefix]).padStart(4, '0');
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function $(id) { return document.getElementById(id); }
+
+  /* ══════════════════════════════════════════════════
+     TABS
+  ══════════════════════════════════════════════════ */
+  function showTab(t) {
+    ['new-order', 'lists', 'summary'].forEach(x => {
+      $('tab-' + x).style.display = x === t ? '' : 'none';
+    });
+    document.querySelectorAll('.tab').forEach((b, i) => {
+      b.classList.toggle('active', ['new-order','lists','summary'][i] === t);
+    });
+    if (t === 'lists')   renderLists();
+    if (t === 'summary') renderSummary();
+  }
+
+  /* ══════════════════════════════════════════════════
+     PRODUCTS FORM
+  ══════════════════════════════════════════════════ */
+  function addProduct() {
+    products.push({ name:'', qty:1, price:0 });
+    renderProducts();
+  }
+
+  function removeProduct(i) {
+    products.splice(i, 1);
+    renderProducts();
+  }
+
+  function renderProducts() {
+    $('products-list').innerHTML = products.map((p, i) => `
+      <div class="product-row">
+        <input type="text"   placeholder="Nombre"  value="${p.name}"  oninput="products[${i}].name=this.value"/>
+        <input type="number" placeholder="Qty"     value="${p.qty}"   min="1"  oninput="products[${i}].qty=+this.value"/>
+        <input type="number" placeholder="$ Precio" value="${p.price}" min="0"  oninput="products[${i}].price=+this.value"/>
+        <button class="btn btn-sm btn-danger" onclick="removeProduct(${i})">✕</button>
+      </div>`).join('');
+  }
+
+  /* ══════════════════════════════════════════════════
+     PROCESS FLOW
+  ══════════════════════════════════════════════════ */
+  function buildStep(num, actor, html, status) {
+    return `<div class="step ${status}">
+      <div class="step-num">${num}</div>
+      <div>
+        <div class="step-actor">${actor}</div>
+        <div class="step-desc">${html}</div>
+      </div>
+    </div>`;
+  }
+
+  async function runProcess() {
+    const requester = $('requester').value.trim() || 'Usuario';
+    const reviewOpt = $('needsReview').value;
+    const prods = products.filter(p => p.name.trim() && p.qty > 0 && p.price >= 0);
+    const stepsEl = $('flow-steps');
+
+    if (!prods.length) {
+      stepsEl.innerHTML = '<div class="empty">Agrega al menos un producto válido con nombre y cantidad</div>';
+      return;
+    }
+
+    const total = prods.reduce((s, p) => s + p.qty * p.price, 0);
+    const needsReview = reviewOpt === 'yes' || (reviewOpt === 'auto' && total > 5000);
+    let html = '';
+
+    const render = () => stepsEl.innerHTML = html;
+
+    /* ── Paso 1: Requisición ── */
+    const reqId = genId('REQ');
+    html += buildStep(1, 'Shipping Office',
+      `Requisición <code>${reqId}</code> preparada — ${prods.length} producto(s)`, 'active');
+    render(); await sleep(650);
+    state.lists.req.push({ id: reqId, by: requester, products: prods.length });
+    html = html.replace('active', 'done');
+
+    /* ── Paso 2: RFQ ── */
+    const rfqId = genId('RFQ');
+    html += buildStep(2, 'Buyer Agent',
+      `RFQ <code>${rfqId}</code> creado — revisión supervisor: <strong>${needsReview ? 'SÍ' : 'NO'}</strong>`, 'active');
+    render(); await sleep(700);
+    state.lists.rfq.push({ id: rfqId, needsReview, reqId });
+    html = html.replace('active', 'done');
+
+    /* ── Paso 3: Supervisor ── */
+    if (needsReview) {
+      const approved = prods.length <= 5;
+      html += buildStep(3, 'Supervisor',
+        approved ? `RFQ <code>${rfqId}</code> <strong>APROBADO</strong> para cotización`
+                 : `RFQ <code>${rfqId}</code> <strong>RECHAZADO</strong> — demasiadas líneas de producto`,
+        'active');
+      render(); await sleep(800);
+      state.lists.eval.push({ rfqId, approved });
+      if (!approved) {
+        html = html.replace('active', 'error');
+        render();
+        state.rejected++;
+        state.history.push({ req: reqId, by: requester, status: 'Rechazado', amount: '$0', paid: '—' });
+        return;
+      }
+      html = html.replace('active', 'done');
+    } else {
+      html += buildStep(3, 'Supervisor', 'Revisión no requerida — omitido', 'done');
+    }
+
+    /* ── Paso 4: Seller — ¿cotizar? ── */
+    html += buildStep(4, 'Seller', 'Revisando solicitud de cotización...', 'active');
+    render(); await sleep(600);
+    html = html.replace('active', 'done');
+
+    /* ── Paso 5: Cotización ── */
+    const qteId = genId('QTE');
+    html += buildStep(5, 'Seller',
+      `Cotización <code>${qteId}</code> preparada — total: <strong>$${total.toLocaleString()}</strong>`, 'active');
+    render(); await sleep(750);
+    state.lists.quotes.push({ id: qteId, total, rfqId });
+    html = html.replace('active', 'done');
+
+    /* ── Paso 6: Revisión cotización ── */
+    const quoteOk = total < 10000;
+    html += buildStep(6, 'Buyer Agent',
+      quoteOk ? `Cotización <strong>ACEPTABLE</strong> ($${total.toLocaleString()})`
+              : `Cotización fuera de rango — enviando respuesta revisada`, 'active');
+    render(); await sleep(700);
+    html = html.replace('active', 'done');
+
+    /* ── Paso 7: Crear orden ── */
+    const ordId = genId('ORD');
+    html += buildStep(7, 'Buyer Agent', `Orden <code>${ordId}</code> generada`, 'active');
+    render(); await sleep(600);
+    html = html.replace('active', 'done');
+
+    /* ── Paso 8: Seller revisa orden ── */
+    const orderOk = total > 100;
+    html += buildStep(8, 'Seller',
+      orderOk ? `Orden <code>${ordId}</code> <strong>ACEPTABLE</strong> — en cumplimiento`
+              : `Orden <code>${ordId}</code> <strong>RECHAZADA</strong>`, 'active');
+    render(); await sleep(750);
+    state.lists.orders.push({ id: ordId, total, status: orderOk ? 'DELIVERED' : 'REJECTED' });
+    if (!orderOk) {
+      html = html.replace('active', 'error');
+      render();
+      state.rejected++;
+      state.history.push({ req: reqId, by: requester, status: 'Rechazado', amount: '$' + total.toLocaleString(), paid: '—' });
+      return;
+    }
+    html = html.replace('active', 'done');
+
+    /* ── Paso 9: Factura ── */
+    const invId = genId('INV');
+    html += buildStep(9, 'Receive Agent',
+      `Factura <code>${invId}</code> emitida — $${total.toLocaleString()}`, 'active');
+    render(); await sleep(700);
+    state.lists.invoices.push({ id: invId, ordId, total, paid: false });
+    html = html.replace('active', 'done');
+
+    /* ── Paso 10: Pago ── */
+    html += buildStep(10, 'Receive Agent', 'Pago recibido del cliente ✓', 'active');
+    render(); await sleep(600);
+    const inv = state.lists.invoices.find(i => i.id === invId);
+    if (inv) inv.paid = true;
+    state.paidCount++;
+    state.totalBilled += total;
+    html = html.replace('active', 'done');
+
+    /* ── Paso 11: Recepción de productos ── */
+    html += buildStep(11, 'Receive Agent',
+      `Productos de <code>${ordId}</code> recibidos — <strong>ENTREGADO</strong>`, 'active');
+    render(); await sleep(500);
+    state.lists.received.push({ id: ordId, status: 'DELIVERED' });
+    html = html.replace('active', 'done');
+
+    render();
+    state.history.push({ req: reqId, by: requester, status: 'Entregado', amount: '$' + total.toLocaleString(), paid: 'Sí' });
+  }
+
+  /* ══════════════════════════════════════════════════
+     RENDER LISTS TAB
+  ══════════════════════════════════════════════════ */
+  function renderLists() {
+    const fill = (elId, items, fmt) => {
+      const el = $(elId);
+      if (!items.length) { el.innerHTML = '<div class="empty">Vacía</div>'; return; }
+      el.innerHTML = items.map((x, i) =>
+        `<div class="list-item ${i === items.length - 1 ? 'newest' : ''}">[${i}] ${fmt(x)}</div>`
+      ).join('');
+    };
+    fill('list-req',      state.lists.req,      x => `${x.id} — by ${x.by} (${x.products} prods)`);
+    fill('list-rfq',      state.lists.rfq,      x => `${x.id} — needsReview: ${x.needsReview}`);
+    fill('list-eval',     state.lists.eval,     x => `${x.rfqId} — ${x.approved ? 'APPROVED' : 'REJECTED'}`);
+    fill('list-quotes',   state.lists.quotes,   x => `${x.id} — $${x.total.toLocaleString()}`);
+    fill('list-orders',   state.lists.orders,   x => `${x.id} — ${x.status}`);
+    fill('list-invoices', state.lists.invoices, x => `${x.id} — paid: ${x.paid}`);
+    fill('list-received', state.lists.received, x => `${x.id} — ${x.status}`);
+  }
+
+  /* ══════════════════════════════════════════════════
+     RENDER SUMMARY TAB
+  ══════════════════════════════════════════════════ */
+  function renderSummary() {
+    $('m-orders').textContent   = state.history.length;
+    $('m-total').textContent    = '$' + state.totalBilled.toLocaleString();
+    $('m-paid').textContent     = state.paidCount;
+    $('m-rejected').textContent = state.rejected;
+
+    const el = $('history-table');
+    if (!state.history.length) { el.innerHTML = '<div class="empty">Sin pedidos aún</div>'; return; }
+
+    el.innerHTML = `
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Requisición</th><th>Solicitante</th>
+            <th>Estado</th><th>Monto</th><th>Pagado</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${state.history.map(h => `
+            <tr>
+              <td><code>${h.req}</code></td>
+              <td>${h.by || '—'}</td>
+              <td><span class="badge ${h.status === 'Entregado' ? 'badge-ok' : 'badge-err'}">${h.status}</span></td>
+              <td>${h.amount}</td>
+              <td>${h.paid}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  /* ══════════════════════════════════════════════════
+     RESET
+  ══════════════════════════════════════════════════ */
+  function resetAll() {
+    Object.keys(state.counters).forEach(k => state.counters[k] = 0);
+    Object.keys(state.lists).forEach(k => state.lists[k] = []);
+    state.history = [];
+    state.rejected = 0;
+    state.totalBilled = 0;
+    state.paidCount = 0;
+    $('flow-steps').innerHTML = '<div class="empty">Configura un pedido y presiona "Ejecutar proceso"</div>';
+  }
+
+  /* ══════════════════════════════════════════════════
+     INIT
+  ══════════════════════════════════════════════════ */
+  renderProducts();
+</script>
+</body>
+</html>
